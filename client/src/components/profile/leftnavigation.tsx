@@ -1,7 +1,7 @@
 import React from 'react';
 import './leftnavigation.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCog, faComment, faLightbulb, faTrophy, faUser, faUserSecret } from '@fortawesome/free-solid-svg-icons';
+import { faCog, faComment, faLightbulb, faTrophy, faUser, faUserSecret, faUserFriends } from '@fortawesome/free-solid-svg-icons';
 
 interface LeftNavigationProps {
   onIconClick: (iconName: string) => void;
@@ -23,7 +23,7 @@ const LeftNavigation: React.FC<LeftNavigationProps> = ({ onIconClick, activeScre
           className={`icon-container ${activeScreen === 'FriendRequest' ? 'active' : ''}`}
           onClick={() => onIconClick('FriendRequest')}
         >
-          <FontAwesomeIcon icon={faComment} className="nav-icon" />
+          <FontAwesomeIcon icon={faUserFriends} className="nav-icon" />
           <span className="tooltip">FriendRequest</span>
         </div>
         <div

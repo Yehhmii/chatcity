@@ -12,14 +12,17 @@ router.use(authenticateToken);
 router.get('/', async (req, res) => {
   try {
     // Assume req.user.id holds the current user's ID.
-    const userId = req.user && req.user.id; 
+    const userId = req.user && req.user.id;
     if (!userId) {
       return res.status(401).json({ error: 'Unauthorized.' });
     }
+    console.log('Fetching conversations for user:', userId);
     // Find conversations where the user is a participant
     const conversations = await Conversation.find({
       participants: userId
     }).populate('participants', 'username avatar'); // Populate for display purposes
+    console.log('Conversations found:', conversations.length);
+
 
     res.status(200).json(conversations);
   } catch (err) {

@@ -1,13 +1,20 @@
 import React from 'react';
-import SearchCompoenent from './chatComponent/searchComponent';
+import SearchComponent from './chatComponent/searchComponent';
 import ConversationList from './chatComponent/conversationList';
 
-const ChatsScreen: React.FC = () => {
+interface ChatsScreenProps {
+  onSelectConversation: (conversationId: string) => void;
+  activeConversationId: string | null;
+}
+
+const ChatsScreen: React.FC<ChatsScreenProps> = ({ onSelectConversation, activeConversationId }) => {
   return (
-    <div>
-      <h2>Chats</h2>
-      <SearchCompoenent />
-      <ConversationList />
+    <div className="chats-container">
+      <div className="conversation-list-section">
+        <h2>Chats</h2>
+        <SearchComponent />
+        <ConversationList onSelectConversation={onSelectConversation} activeConversationId={activeConversationId} />
+      </div>
     </div>
   );
 };

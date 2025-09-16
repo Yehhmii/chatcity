@@ -17,6 +17,14 @@ module.exports = (server) => {
             console.log(`Socket ${socket.id} joined conversation ${conversationId}`);
         });
 
+        // tring to get that typing event
+        socket.on('typing', (data) => {
+            // data should include: { conversationId, sender }
+            console.log(`Typing event in conversation ${data.conversationId} from ${data.sender}`);
+            // Broadcast to all other clients in the room (except the sender)
+            socket.to(data.conversationId).emit('typing', data);
+          });
+
         // listen  for incoming messages, save to DB, then broadcast
         socket.on('send_message', async (data) => {
             try {
@@ -27,9 +35,9 @@ module.exports = (server) => {
                 if (conversation) {
                     // Add the new message to the conversation's message array
                     conversation.messages.push({
-                        sender: data.sender,
+                        sender: String(data.sender),
                         content: data.content,
-                        timestamp: new Date()
+                        timestamp: data.timestamp
                     });
                     conversation.updatedAt = new Date();
                     await conversation.save();

@@ -8,7 +8,7 @@ const conversationSchema = new mongoose.Schema({
       content: String,
       timestamp: { type: Date, default: Date.now }
     }
-  ],
+  ],  
   updatedAt: { type: Date, default: Date.now }
 });
 

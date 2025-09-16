@@ -63,7 +63,7 @@ const SearchComponent: React.FC = () => {
           onChange={(e) => setQuery(e.target.value)}
           required
         />
-        <button type="submit">Search</button>
+        {/* <button type="submit">Search</button> */}
       </div>
       {error && <p className="error">{error}</p>}
       {query && results.length === 0 && !error && (

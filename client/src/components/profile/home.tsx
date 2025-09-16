@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import './home.css';
 import LeftNavigation from './leftnavigation';
 import ChatsScreen from '../screens/chatScreen';
@@ -7,20 +7,25 @@ import IncognitoScreen from '../screens/incognitoScreen';
 import MotivationScreen from '../screens/motivationScreen';
 import ProfileScreen from '../screens/profileScreen';
 import SettingsScreen from '../screens/settingsScreen';
-import ChatSection from '../screens/chatSection';
+import ChatSection from '../screens/chats/chatSection';
 import FriendRequest from '../screens/friendRequest';
 
-
 const Home: React.FC = () => {
-
-    // This state will track which screen to display in the middle section
   const [activeScreen, setActiveScreen] = useState<string>('Chats');
+  const [activeConversationId, setActiveConversationId] = useState<string | null>(null);
 
-  // Render the appropriate component based on activeScreen
+  const currentUserId = localStorage.getItem("userId") || "";
+  // Removed localStorage logic
+
   const renderActiveScreen = () => {
     switch (activeScreen) {
       case 'Chats':
-        return <ChatsScreen />;
+        return (
+          <ChatsScreen
+            onSelectConversation={setActiveConversationId}
+            activeConversationId={activeConversationId}
+          />
+        );
       case 'FriendRequest':
         return <FriendRequest />;
       case 'Leaderboard':
@@ -41,17 +46,16 @@ const Home: React.FC = () => {
   return (
     <div className="containerBorders">
       <div className="gridContainer">
-        {/* Left Navigation Panel */}
-        <LeftNavigation onIconClick={setActiveScreen} activeScreen={activeScreen}/>
-
-        {/* Middle Section (Displays clicked item) */}
-        <div className="itemDisplay">
-            {renderActiveScreen()}
-        </div>
-
-        {/* Right Section (Chats) */}
+        <LeftNavigation onIconClick={setActiveScreen} activeScreen={activeScreen} />
+        <div className="itemDisplay">{renderActiveScreen()}</div>
         <div className="chats">
-          <ChatSection />
+          {activeConversationId ? (
+            <ChatSection conversationId={activeConversationId} currentUserId={currentUserId} />
+          ) : (
+            <div className="no-chat-selected">
+              {/* <p>Select a conversation to start chatting.</p> */}
+            </div>
+          )}
         </div>
       </div>
     </div>

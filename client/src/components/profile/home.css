@@ -43,3 +43,9 @@
     padding: 15px;
     border-left: 1px solid #ddd;
 }
+
+.no-chat-selected{
+    height: 100%;
+    background: url('../../images/select3.png') no-repeat center center;
+    background-size: cover;
+}

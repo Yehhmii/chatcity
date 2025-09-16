@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const User = require('../model/userSchema');
 const authenticateToken = require('../middleware/authMiddleware');
+const Conversation = require('../model/conversationModel');
 
 // Use the authentication middleware for all friend request routes
 router.use(authenticateToken);
@@ -12,8 +13,14 @@ router.post('/', async (req, res) => {
     // senderId comes from the token (req.user.id)
     const senderId = req.user.id;
     const { receiverId } = req.body;
+
     if (!receiverId)
       return res.status(400).json({ error: 'Receiver ID is required.' });
+
+    // Prevent sending a friend request to oneself
+    if (senderId === receiverId) {
+      return res.status(400).json({ error: 'You cannot send a friend request to yourself.' });
+    }
 
     // Check if users exist
     const sender = await User.findById(senderId);
@@ -39,6 +46,37 @@ router.post('/', async (req, res) => {
     res.status(500).json({ error: 'Error sending friend request.' });
   }
 });
+
+// GET incoming friend requests: GET /api/friend-request/incoming
+router.get('/incoming', async (req, res) => {
+  try {
+    const userId = req.user.id; // The current user's id from the authentication middleware
+    const user = await User.findById(userId).populate('friendRequests.incoming', 'username email avatar');
+    
+    if (!user) {
+      return res.status(404).json({ error: 'User not found.' });
+    }
+    
+    // Return the populated incoming friend requests array
+    res.status(200).json(user.friendRequests.incoming);
+  } catch (err) {
+    console.error('Error fetching incoming friend requests:', err);
+    res.status(500).json({ error: 'Error fetching incoming friend requests.' });
+  }
+});
+
+
+// helpers/conversationHelpers.js for the accept
+const createConversationIfNotExists = async (userId1, userId2) => {
+  let conversation = await Conversation.findOne({
+    participants: { $all: [userId1, userId2] }
+  });
+  if (!conversation) {
+    conversation = new Conversation({ participants: [userId1, userId2] });
+    await conversation.save();
+  }
+  return conversation;
+};
 
 // Accept friend request: POST /api/friend-request/accept
 router.post('/accept', async (req, res) => {
@@ -68,6 +106,9 @@ router.post('/accept', async (req, res) => {
 
     await receiver.save();
     await sender.save();
+
+    // Create a conversation if one doesn't exist
+    await createConversationIfNotExists(senderId, receiverId);
 
     res.status(200).json({ message: 'Friend request accepted.' });
   } catch (err) {

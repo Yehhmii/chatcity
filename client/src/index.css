@@ -3,6 +3,10 @@ body{
     padding: 0;
     box-sizing: border-box;
     text-decoration: none;
-    /* font-family: ; */
+    /* font-family: "DM Serif Display", serif;       */
+    font-optical-sizing: auto;
+  font-weight:100;
+  font-style: normal;
+    font-family: "Winky Sans", sans-serif;
     background-color: #eeeeee;
 }
